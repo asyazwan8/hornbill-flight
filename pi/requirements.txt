@@ -1,5 +1,22 @@
-# All three ship prebuilt aarch64 wheels, so nothing compiles on the Pi.
+# All of these ship prebuilt aarch64 wheels, so nothing compiles on the Pi.
 # install.sh swaps raylib for raylib_drm when there is no desktop.
 raylib==6.2.0.0
-mediapipe==1.4.0
-numpy
+numpy<2
+opencv-python-headless==4.10.0.84
+
+# MediaPipe's own runtime needs for pose tracking. MediaPipe itself is
+# installed separately, without its declared dependencies:
+#
+#   pip install --no-deps mediapipe==0.10.18
+#
+# MediaPipe 1.x is built to need the ARMv8 AES instructions, which the Pi 3
+# and Pi 4 do not have ("compiled with aes enabled ... illegal instruction").
+# 0.10.18 is the last release without that requirement. It also declares
+# jax, jaxlib, sentencepiece and sounddevice, which only its LLM converter and
+# audio helpers import; pose tracking never does, and jaxlib alone is a huge
+# download for a Pi. matplotlib is kept: `import mediapipe` loads it.
+absl-py
+attrs>=19.1.0
+flatbuffers>=2.0
+protobuf>=4.25.3,<5
+matplotlib

@@ -50,16 +50,40 @@ drawing.
 ## What you need
 
 - Raspberry Pi 3 Model B (or better), with a good 2.5A power supply
-- A microSD card with **Raspberry Pi OS (64-bit)**. Lite is recommended (see
-  below). This needs the 64-bit OS; the 32-bit one won't work.
+- A microSD card with **Raspberry Pi OS (Legacy, 64-bit) Lite**, which is
+  Bookworm with Python 3.11. In Raspberry Pi Imager it's under *Raspberry Pi
+  OS (other)*. Two things to avoid:
+  - The 32-bit OS won't work.
+  - The newest Raspberry Pi OS (Trixie) ships Python 3.13, which the Pi 3's
+    pose tracker isn't built for (see below). `install.sh` checks this and
+    stops with a message.
 - A USB webcam (any Logitech UVC webcam is fine)
 - An HDMI screen
 - Internet **during installation only**
 
-**Lite or desktop?** On a Pi 3, use **Raspberry Pi OS Lite (64-bit)**. Without
+**Lite or desktop?** On a Pi 3, use the **Lite** version. Without
 a desktop running, the game gets the whole 1GB of RAM and all of the CPU, and
 draws straight to the screen. The desktop version works too, but leaves less
 for the game.
+
+### Why MediaPipe 0.10.18, not the latest
+
+MediaPipe 1.x is built to require the ARMv8 AES instructions. The Pi 3 and
+Pi 4 processors don't have them, so on those boards it dies at startup with:
+
+```
+FATAL ERROR: This binary was compiled with aes enabled, but this feature is
+not available on this processor (go/sigill-fail-fast)
+Illegal instruction
+```
+
+MediaPipe 0.10.18 is the last release built without that requirement, and it
+runs the same `pose_landmarker_lite` model. It's installed without its declared
+extra dependencies (jax, jaxlib, sentencepiece, sounddevice): only its LLM
+converter and audio helpers use those, and jaxlib alone is a huge download.
+0.10.18 only exists for Python 3.9–3.12, hence Bookworm.
+
+A Pi 5 has the AES instructions and can run either version.
 
 ## Install
 
@@ -74,13 +98,17 @@ cd hornbill-flight/pi
 ```
 
 This:
+- checks the OS has Python 3.9–3.12
 - installs a few system libraries
 - creates a Python environment in `.venv/`
-- installs raylib (the console build when there's no desktop), MediaPipe and
-  numpy
+- installs raylib (the console build when there's no desktop), OpenCV, numpy
+  and MediaPipe 0.10.18
 - downloads the 6MB pose model into `models/`
 
-On a Pi 3 it takes a while, mostly downloading MediaPipe.
+On a Pi 3 it takes a while, mostly downloading MediaPipe; pip shows its
+progress. Running it again is safe: it rebuilds `.venv/` from scratch, which
+also clears out a MediaPipe 1.x left behind by an earlier version of this
+script.
 
 On the console (Lite) build, log out and back in once afterwards so the new
 `video`/`render`/`input` groups apply.
@@ -148,7 +176,7 @@ sudo systemctl disable hornbill-flight
 
 ## Trying it on a laptop
 
-It runs on any 64-bit Linux, macOS or Windows machine with Python 3.10–3.13:
+It runs on any 64-bit Linux, macOS or Windows machine with Python 3.9–3.12:
 
 ```bash
 python3 -m venv .venv
@@ -156,6 +184,10 @@ python3 -m venv .venv
 
 ```bash
 .venv/bin/pip install -r requirements.txt
+```
+
+```bash
+.venv/bin/pip install --no-deps mediapipe==0.10.18
 ```
 
 ```bash

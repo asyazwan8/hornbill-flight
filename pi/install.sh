@@ -28,15 +28,27 @@ if [ "$(uname -m)" != "aarch64" ] && [ "$(uname -m)" != "x86_64" ]; then
   exit 1
 fi
 
+PYV="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+case "$PYV" in
+  3.9|3.10|3.11|3.12) ;;
+  *)
+    echo "This OS has Python $PYV, but the pose tracker for the Pi 3/4 (MediaPipe 0.10.18)" >&2
+    echo "only exists for Python 3.9-3.12. Flash 'Raspberry Pi OS (Legacy, 64-bit) Lite'" >&2
+    echo "(Bookworm, Python 3.11) with Raspberry Pi Imager and run this again." >&2
+    exit 1 ;;
+esac
+
 echo "==> System packages"
 sudo apt-get update -q
-# libEGL/GLES: MediaPipe loads them even on the CPU. libgl1/libglib: OpenCV.
+# libEGL/GLES: MediaPipe loads them even on the CPU. libgl1/libglib: raylib, OpenCV.
 sudo apt-get install -y -q python3-venv python3-pip libegl1 libgles2 libgl1 libglib2.0-0 v4l-utils
 
 echo "==> Python packages (this takes a while on a Pi 3)"
-python3 -m venv .venv
+python3 -m venv --clear .venv
 .venv/bin/pip install -q --upgrade pip
-.venv/bin/pip install -q -r requirements.txt
+.venv/bin/pip install -r requirements.txt
+# Without its declared dependencies: see requirements.txt for why.
+.venv/bin/pip install --no-deps mediapipe==0.10.18
 if [ "$MODE" = drm ]; then
   .venv/bin/pip uninstall -q -y raylib
   .venv/bin/pip install -q raylib_drm==6.2.0.0
