@@ -1,0 +1,5 @@
+# All three ship prebuilt aarch64 wheels, so nothing compiles on the Pi.
+# install.sh swaps raylib for raylib_drm when there is no desktop.
+raylib==6.2.0.0
+mediapipe==1.4.0
+numpy

@@ -10,3 +10,11 @@ dist
 # runtime and model that does not belong in git.
 public/mediapipe/
 public/models/
+
+# The Pi build: its virtualenv, pose model and saved best score.
+pi/.venv/
+pi/models/
+pi/best.json
+__pycache__/
+.pytest_cache/
+pi/hornbill-screenshot.png

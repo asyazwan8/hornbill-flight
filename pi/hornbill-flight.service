@@ -1,0 +1,21 @@
+# Installed by ./install.sh --autostart: boots the box straight into the game
+# on the console (no desktop), and restarts it if it ever exits.
+[Unit]
+Description=Hornbill Flight
+After=multi-user.target systemd-user-sessions.service
+Conflicts=getty@tty1.service
+
+[Service]
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/run.sh
+SupplementaryGroups=video render input
+StandardInput=tty
+StandardOutput=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

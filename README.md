@@ -12,6 +12,12 @@ No controller, no keyboard needed — the camera reads your pose, and no video
 ever leaves your machine. If a leaderboard is configured, the only thing that
 goes anywhere is a finished run: a name, a star count and how long you lasted.
 
+## Raspberry Pi / game box
+
+There is also a native version for a small box with a webcam, which runs on a
+Raspberry Pi 3 with no browser: the same rules and gestures with simpler
+graphics. See [`pi/README.md`](pi/README.md).
+
 ## Getting started
 
 ```bash
